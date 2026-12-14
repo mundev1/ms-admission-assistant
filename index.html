@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🎓 MS Admissions Matrix Engine</title>
+  <title>MS Admissions Matrix Engine</title>
   <script>const t=localStorage.getItem('ms-admissions-theme')||'dark';document.documentElement.setAttribute('data-theme',t);</script>
   <link rel="stylesheet" href="css/styles.css" />
   <style>
@@ -23,9 +23,10 @@
     }
 
     .hero h1 {
-      font-size: clamp(1.7rem, 4vw, 2.6rem);
-      color: var(--clr-gold);
-      margin-bottom: 0.5rem;
+      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+      color: var(--clr-white);
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.025em;
     }
 
     .hero p {
@@ -46,10 +47,10 @@
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--clr-gold-dark), var(--clr-gold));
+      background: var(--clr-gold);
       border-radius: 99px;
       width: 0%;
-      transition: width 0.4s ease;
+      transition: width 0.3s ease;
     }
 
     .section-card {
@@ -58,17 +59,15 @@
 
     .form-actions {
       display: flex;
-      gap: 1rem;
+      gap: 0.85rem;
       justify-content: flex-end;
       flex-wrap: wrap;
-      padding: 1.5rem;
+      padding: 1.1rem 1.25rem;
+      margin-top: 1.25rem;
       background: var(--clr-surface);
       border: 1px solid var(--clr-border);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-      position: sticky;
-      bottom: 1.5rem;
-      z-index: 50;
+      box-shadow: var(--shadow-sm);
     }
 
     .form-actions .btn-primary {
@@ -92,8 +91,8 @@
     .loading-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(13, 27, 42, 0.88);
-      backdrop-filter: blur(4px);
+      background: rgba(9, 9, 11, 0.88);
+      backdrop-filter: blur(6px);
       z-index: 500;
       display: flex;
       flex-direction: column;
@@ -141,6 +140,130 @@
       font-weight: 800;
       flex-shrink: 0;
     }
+
+    /* ── 3-Step Guided Wizard ─────────────────────────────── */
+    .hero {
+      padding: 1.5rem 1rem 1.25rem;
+    }
+
+    .hero-top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .wizard-stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin: 1.25rem 0 1.5rem;
+    }
+
+    .wizard-step-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.75rem 1rem;
+      background: var(--clr-surface);
+      border: 1.5px solid var(--clr-border);
+      border-radius: var(--radius-md);
+      color: var(--clr-text-muted);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+
+    .wizard-step-btn:hover {
+      border-color: #3f3f46;
+      color: var(--clr-text);
+    }
+
+    .wizard-step-btn.active {
+      border-color: var(--clr-gold);
+      background: var(--clr-accent-subtle);
+      color: var(--clr-white);
+    }
+
+    .wizard-step-btn.completed .wizard-step-num {
+      background: var(--clr-success);
+      color: #fff;
+    }
+
+    .wizard-step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--clr-bg-alt);
+      border: 1px solid var(--clr-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .wizard-step-btn.active .wizard-step-num {
+      background: var(--clr-white);
+      color: var(--clr-bg);
+      border-color: var(--clr-white);
+    }
+
+    .wizard-step-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .wizard-step-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .wizard-step-sub {
+      font-size: 0.72rem;
+      color: var(--clr-text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wizard-pane {
+      display: none;
+      animation: fadeInPane 0.2s ease;
+    }
+
+    .wizard-pane.active {
+      display: block;
+    }
+
+    .disclosure-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      border-radius: var(--radius-md);
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      font-size: 0.83rem;
+      color: var(--clr-text-muted);
+    }
+
+    @keyframes fadeInPane {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 720px) {
+      .wizard-stepper { grid-template-columns: 1fr; gap: 0.45rem; }
+    }
   </style>
 </head>
 <body>
@@ -159,7 +282,7 @@
       </button>
       <div class="brand">
         <a href="index.html" style="text-decoration:none;color:inherit">
-          <div class="brand-title">🎓 MS Admissions Matrix Engine</div>
+          <div class="brand-title">MS Admissions Matrix Engine</div>
         </a>
         <div class="brand-subtitle">Cross-Border Compatibility Calculator</div>
       </div>
@@ -196,24 +319,89 @@
 
       <!-- Hero -->
       <div class="hero">
-        <h1>🎓 MS Admissions Matrix Engine</h1>
-        <p>Fill in your academic profile and discover which graduate programs you're compatible with across the US, Europe, and Japan.</p>
+        <h1>MS Admissions Matrix Engine</h1>
+        <p>Enter your academic, exam, and budget profile in 3 quick steps to match against 57 programs across the US, Europe, and Japan.</p>
+        <div class="hero-top-actions">
+          <button type="button" class="btn btn-outline-gold btn-sm" id="fillSampleBtn">
+            Fill Sample Profile (Demo)
+          </button>
+          <a href="dashboard.html" class="btn btn-ghost btn-sm">Open Saved Dashboard →</a>
+        </div>
         <div class="progress-bar-wrap">
           <div class="progress-fill" id="progressFill"></div>
         </div>
       </div>
 
+      <!-- 3-Step Wizard Stepper -->
+      <div class="wizard-stepper" role="tablist" aria-label="Profile Intake Steps">
+        <button type="button" class="wizard-step-btn active" data-step="1" role="tab" aria-selected="true">
+          <span class="wizard-step-num">1</span>
+          <span class="wizard-step-meta">
+            <span class="wizard-step-title">Academics &amp; Region</span>
+            <span class="wizard-step-sub">Target region, college &amp; CGPA</span>
+          </span>
+        </button>
+        <button type="button" class="wizard-step-btn" data-step="2" role="tab" aria-selected="false">
+          <span class="wizard-step-num">2</span>
+          <span class="wizard-step-meta">
+            <span class="wizard-step-title">Tests &amp; Credits</span>
+            <span class="wizard-step-sub">GRE, language, ECTS / thesis</span>
+          </span>
+        </button>
+        <button type="button" class="wizard-step-btn" data-step="3" role="tab" aria-selected="false">
+          <span class="wizard-step-num">3</span>
+          <span class="wizard-step-meta">
+            <span class="wizard-step-title">Budget &amp; Research</span>
+            <span class="wizard-step-sub">Savings, funding &amp; publications</span>
+          </span>
+        </button>
+      </div>
+
       <form id="admissionsForm" novalidate autocomplete="off">
 
-        <!-- ── 1. Personal Info ───────────────────────────────────────── -->
+        <!-- ══ STEP 1: Target Region, Personal Info & Academics ══════════ -->
+        <div class="wizard-pane active" data-step-pane="1">
+
+        <!-- ── Target Region (First so Step 2 adapts automatically) ────── -->
         <div class="card section-card">
           <div class="card-header">
-            <div class="card-icon">👤</div>
+            <div class="card-icon">1A</div>
+            <div>
+              <div class="card-title">Target Study Region</div>
+              <div class="card-subtitle">Filters which exam &amp; credit fields appear in Step 2</div>
+            </div>
+          </div>
+          <div class="radio-group">
+            <div class="radio-pill">
+              <input type="radio" id="regionUS" name="targetRegion" value="US" />
+              <label for="regionUS">United States / Canada</label>
+            </div>
+            <div class="radio-pill">
+              <input type="radio" id="regionEU" name="targetRegion" value="EU" />
+              <label for="regionEU">Europe (ECTS)</label>
+            </div>
+            <div class="radio-pill">
+              <input type="radio" id="regionJP" name="targetRegion" value="JP" />
+              <label for="regionJP">Japan (MEXT / Labs)</label>
+            </div>
+            <div class="radio-pill">
+              <input type="radio" id="regionALL" name="targetRegion" value="ALL" checked />
+              <label for="regionALL">All Regions</label>
+            </div>
+          </div>
+          <p class="text-sm text-muted mt-md" id="regionHint">
+            Calculating compatibility across US, Europe, and Japan — full cross-border analysis.
+          </p>
+        </div>
+
+        <!-- ── Personal Info ───────────────────────────────────────── -->
+        <div class="card section-card">
+          <div class="card-header">
+            <div class="card-icon">1B</div>
             <div>
               <div class="card-title">Personal Information</div>
               <div class="card-subtitle">Your basic contact details</div>
             </div>
-            <span class="section-num" style="margin-left:auto">1</span>
           </div>
           <div class="grid-2">
             <div class="form-group">
@@ -229,15 +417,14 @@
           </div>
         </div>
 
-        <!-- ── 2. Academic Record ─────────────────────────────────────── -->
+        <!-- ── Academic Record ─────────────────────────────────────── -->
         <div class="card section-card">
           <div class="card-header">
-            <div class="card-icon">📚</div>
+            <div class="card-icon">1C</div>
             <div>
               <div class="card-title">Academic Record</div>
-              <div class="card-subtitle">Undergraduate degree details</div>
+              <div class="card-subtitle">Undergraduate college, branch &amp; CGPA</div>
             </div>
-            <span class="section-num" style="margin-left:auto">2</span>
           </div>
 
           <div class="grid-2">
@@ -567,16 +754,23 @@
             </div>
           </div>
         </div>
+        </div> <!-- /wizardPane1 -->
 
-        <!-- ── 3. GRE / GMAT ─────────────────────────────────────────── -->
-        <div class="card section-card">
+        <!-- ══ STEP 2: Exams & Regional Credentials (Progressive Disclosure) ════ -->
+        <div class="wizard-pane" data-step-pane="2">
+          <div class="disclosure-banner" id="disclosureBanner">
+            <span id="disclosureText">Showing test &amp; credit fields relevant to your selected target region.</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="toggleAllFieldsBtn">Show all regional fields</button>
+          </div>
+
+        <!-- ── GRE / GMAT ─────────────────────────────────────────── -->
+        <div class="card section-card" id="greSectionCard">
           <div class="card-header">
-            <div class="card-icon">📝</div>
+            <div class="card-icon">2A</div>
             <div>
               <div class="card-title">GRE / GMAT Scores</div>
-              <div class="card-subtitle">Standardized test results</div>
+              <div class="card-subtitle">Standardized test results (required mainly for US/Canada)</div>
             </div>
-            <span class="section-num" style="margin-left:auto">3</span>
           </div>
           <div class="grid-2">
             <!-- GRE Verbal -->
@@ -620,15 +814,14 @@
           </div>
         </div>
 
-        <!-- ── 4. Language Proficiency ────────────────────────────────── -->
-        <div class="card section-card">
+        <!-- ── Language Proficiency ────────────────────────────────── -->
+        <div class="card section-card" id="langSectionCard">
           <div class="card-header">
-            <div class="card-icon">🌐</div>
+            <div class="card-icon">2B</div>
             <div>
               <div class="card-title">Language Proficiency</div>
-              <div class="card-subtitle">English &amp; other language tests</div>
+              <div class="card-subtitle">English &amp; regional language benchmarks</div>
             </div>
-            <span class="section-num" style="margin-left:auto">4</span>
           </div>
           <div class="grid-2">
             <div class="form-group">
@@ -647,7 +840,7 @@
                      min="0" max="9" step="0.5" placeholder="e.g. 7.5" />
             </div>
 
-            <div class="form-group">
+            <div class="form-group" id="jlptGroup">
               <label class="form-label" for="jlptLevel">JLPT Level
                 <span class="hint">(for Japan programs)</span>
               </label>
@@ -663,15 +856,14 @@
           </div>
         </div>
 
-        <!-- ── 5. European Profile ────────────────────────────────────── -->
-        <div class="card section-card">
+        <!-- ── European Profile ────────────────────────────────────── -->
+        <div class="card section-card" id="euSectionCard">
           <div class="card-header">
-            <div class="card-icon">🇪🇺</div>
+            <div class="card-icon">2C</div>
             <div>
               <div class="card-title">European Profile</div>
               <div class="card-subtitle">ECTS credits and Bachelor's thesis (for EU programs)</div>
             </div>
-            <span class="section-num" style="margin-left:auto">5</span>
           </div>
           <div class="grid-2">
             <div class="form-group">
@@ -698,55 +890,19 @@
             </div>
           </div>
         </div>
+        </div> <!-- /wizardPane2 -->
 
-        <!-- ── 6. Research Profile ────────────────────────────────────── -->
-        <div class="card section-card">
+        <!-- ══ STEP 3: Budget & Research ══════════════════════════════ -->
+        <div class="wizard-pane" data-step-pane="3">
+
+        <!-- ── Financial & Visa Goals ─────────────────────────────── -->
+        <div class="card section-card" id="finSectionCard">
           <div class="card-header">
-            <div class="card-icon">🔬</div>
-            <div>
-              <div class="card-title">Research Profile</div>
-              <div class="card-subtitle">Research experience and publications</div>
-            </div>
-            <span class="section-num" style="margin-left:auto">6</span>
-          </div>
-          <div class="grid-2">
-            <!-- Research Score slider -->
-            <div class="form-group col-span-2">
-              <label class="form-label" for="researchScoreNum">Research Score
-                <span class="hint">(self-rated 0 – 100)</span>
-              </label>
-              <div class="form-slider-wrap">
-                <input type="range" id="researchScoreSlider" min="0" max="100" step="1" value="60" />
-                <input type="number" id="researchScoreNum" name="researchScore" class="form-control"
-                       min="0" max="100" value="60" />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="internshipMonths">Internship Experience
-                <span class="hint">(total months)</span>
-              </label>
-              <input type="number" id="internshipMonths" name="internshipMonths" class="form-control"
-                     min="0" max="48" placeholder="e.g. 6" />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="publications">Publications Count</label>
-              <input type="number" id="publications" name="publications" class="form-control"
-                     min="0" max="50" placeholder="e.g. 2" />
-            </div>
-          </div>
-        </div>
-
-        <!-- ── 7. Financial & Visa Goals ─────────────────────────────── -->
-        <div class="card section-card">
-          <div class="card-header">
-            <div class="card-icon">💰</div>
+            <div class="card-icon">3A</div>
             <div>
               <div class="card-title">Financial Profile &amp; Visa Goals</div>
-              <div class="card-subtitle">Annual budget, liquid savings/escrow, and career residency plans</div>
+              <div class="card-subtitle">Annual budget, liquid savings/escrow, and post-study work plans</div>
             </div>
-            <span class="section-num" style="margin-left:auto">7</span>
           </div>
           <div class="grid-2">
             <!-- Annual Budget -->
@@ -790,46 +946,57 @@
           </div>
         </div>
 
-        <!-- ── 8. Target Region ───────────────────────────────────────── -->
-        <div class="card section-card">
+        <!-- ── Research Profile ────────────────────────────────────── -->
+        <div class="card section-card" id="researchSectionCard">
           <div class="card-header">
-            <div class="card-icon">🌍</div>
+            <div class="card-icon">3B</div>
             <div>
-              <div class="card-title">Target Region</div>
-              <div class="card-subtitle">Choose where you want to apply</div>
-            </div>
-            <span class="section-num" style="margin-left:auto">8</span>
-          </div>
-          <div class="radio-group">
-            <div class="radio-pill">
-              <input type="radio" id="regionUS" name="targetRegion" value="US" />
-              <label for="regionUS">🇺🇸 United States</label>
-            </div>
-            <div class="radio-pill">
-              <input type="radio" id="regionEU" name="targetRegion" value="EU" />
-              <label for="regionEU">🇪🇺 Europe</label>
-            </div>
-            <div class="radio-pill">
-              <input type="radio" id="regionJP" name="targetRegion" value="JP" />
-              <label for="regionJP">🇯🇵 Japan</label>
-            </div>
-            <div class="radio-pill">
-              <input type="radio" id="regionALL" name="targetRegion" value="ALL" checked />
-              <label for="regionALL">🌐 All Regions</label>
+              <div class="card-title">Research &amp; Work Profile</div>
+              <div class="card-subtitle">Research experience, internships, and publications</div>
             </div>
           </div>
-          <p class="text-sm text-muted mt-md" id="regionHint">
-            Selecting "All Regions" will calculate compatibility scores for programs across the US, Europe, and Japan.
-          </p>
-        </div>
+          <div class="grid-2">
+            <div class="form-group col-span-2">
+              <label class="form-label" for="researchScoreNum">Research Score
+                <span class="hint">(self-rated 0 – 100)</span>
+              </label>
+              <div class="form-slider-wrap">
+                <input type="range" id="researchScoreSlider" min="0" max="100" step="1" value="60" />
+                <input type="number" id="researchScoreNum" name="researchScore" class="form-control"
+                       min="0" max="100" value="60" />
+              </div>
+            </div>
 
-        <!-- ── Form Actions ───────────────────────────────────────────── -->
+            <div class="form-group">
+              <label class="form-label" for="internshipMonths">Internship Experience
+                <span class="hint">(total months)</span>
+              </label>
+              <input type="number" id="internshipMonths" name="internshipMonths" class="form-control"
+                     min="0" max="48" placeholder="e.g. 6" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="publications">Publications Count</label>
+              <input type="number" id="publications" name="publications" class="form-control"
+                     min="0" max="50" placeholder="e.g. 2" />
+            </div>
+          </div>
+        </div>
+        </div> <!-- /wizardPane3 -->
+
+        <!-- ── Sticky Wizard Form Actions ─────────────────────────────── -->
         <div class="form-actions">
-          <button type="button" class="btn btn-secondary" id="clearFormBtn">
-            ✕ Clear Form
+          <button type="button" class="btn btn-secondary" id="clearFormBtn" style="margin-right:auto">
+            Reset
           </button>
-          <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
-            <span class="btn-text">🚀 Calculate Compatibility</span>
+          <button type="button" class="btn btn-secondary hidden" id="wizardPrevBtn">
+            ← Back
+          </button>
+          <button type="button" class="btn btn-primary" id="wizardNextBtn">
+            Continue →
+          </button>
+          <button type="submit" class="btn btn-primary btn-lg hidden" id="submitBtn">
+            <span class="btn-text">Calculate Compatibility →</span>
           </button>
         </div>
 
@@ -1186,8 +1353,12 @@
     if (!region) { showToast('Region Required', 'Please select a target region.', 'warning'); valid = false; }
 
     if (!valid) {
-      // Scroll to first error
+      // Jump to wizard step containing first error
       const firstErr = $('.form-control.is-invalid');
+      const errPane = firstErr?.closest('.wizard-pane');
+      if (errPane && typeof goToStep === 'function') {
+        goToStep(parseInt(errPane.dataset.stepPane, 10));
+      }
       firstErr?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
@@ -1240,6 +1411,136 @@
     };
   }
 
+  // ── 3-Step Wizard & Progressive Disclosure ────────────────────────────
+  let currentStep = 1;
+  let forceShowAllStep2 = false;
+
+  function applyRegionDisclosure(regionVal) {
+    const region = regionVal || $('input[name="targetRegion"]:checked')?.value || 'ALL';
+    const greCard = $('#greSectionCard');
+    const euCard  = $('#euSectionCard');
+    const jlptGrp = $('#jlptGroup');
+    const discTxt = $('#disclosureText');
+    const toggleBtn = $('#toggleAllFieldsBtn');
+
+    if (forceShowAllStep2 || region === 'ALL') {
+      greCard?.classList.remove('hidden');
+      euCard?.classList.remove('hidden');
+      jlptGrp?.classList.remove('hidden');
+      if (discTxt) {
+        discTxt.textContent = region === 'ALL'
+          ? 'Evaluating all regions — GRE, English/JLPT, and ECTS fields are shown.'
+          : 'Showing all regional exam and credit fields.';
+      }
+      if (toggleBtn) toggleBtn.textContent = forceShowAllStep2 && region !== 'ALL' ? 'Show region-only fields' : 'Show all regional fields';
+      if (toggleBtn) toggleBtn.classList.toggle('hidden', region === 'ALL');
+      return;
+    }
+
+    if (toggleBtn) {
+      toggleBtn.classList.remove('hidden');
+      toggleBtn.textContent = 'Show all regional fields';
+    }
+
+    if (region === 'US') {
+      greCard?.classList.remove('hidden');
+      euCard?.classList.add('hidden');
+      jlptGrp?.classList.add('hidden');
+      if (discTxt) discTxt.textContent = 'US/Canada selected — hiding Europe ECTS & Japan JLPT fields.';
+    } else if (region === 'EU') {
+      greCard?.classList.add('hidden');
+      euCard?.classList.remove('hidden');
+      jlptGrp?.classList.add('hidden');
+      if (discTxt) discTxt.textContent = 'Europe selected — focusing on IELTS/TOEFL, ECTS credits & thesis.';
+    } else if (region === 'JP') {
+      greCard?.classList.add('hidden');
+      euCard?.classList.add('hidden');
+      jlptGrp?.classList.remove('hidden');
+      if (discTxt) discTxt.textContent = 'Japan selected — focusing on JLPT, English proficiency & research.';
+    }
+  }
+
+  function goToStep(step) {
+    currentStep = Math.max(1, Math.min(3, step));
+    $$('.wizard-pane').forEach(p => {
+      p.classList.toggle('active', parseInt(p.dataset.stepPane, 10) === currentStep);
+    });
+    $$('.wizard-step-btn').forEach(b => {
+      const s = parseInt(b.dataset.step, 10);
+      b.classList.toggle('active', s === currentStep);
+      b.classList.toggle('completed', s < currentStep);
+      b.setAttribute('aria-selected', s === currentStep ? 'true' : 'false');
+    });
+    $('#wizardPrevBtn')?.classList.toggle('hidden', currentStep === 1);
+    $('#wizardNextBtn')?.classList.toggle('hidden', currentStep === 3);
+    $('#submitBtn')?.classList.toggle('hidden', currentStep !== 3);
+    if (currentStep === 2) applyRegionDisclosure();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $$('.wizard-step-btn').forEach(btn => {
+    btn.addEventListener('click', () => goToStep(parseInt(btn.dataset.step, 10)));
+  });
+
+  $('#wizardPrevBtn')?.addEventListener('click', () => goToStep(currentStep - 1));
+  $('#wizardNextBtn')?.addEventListener('click', () => goToStep(currentStep + 1));
+
+  $('#toggleAllFieldsBtn')?.addEventListener('click', () => {
+    forceShowAllStep2 = !forceShowAllStep2;
+    applyRegionDisclosure();
+  });
+
+  $$('input[name="targetRegion"]').forEach(r => {
+    r.addEventListener('change', () => applyRegionDisclosure(r.value));
+  });
+
+  // ── 1-Click Sample Profile Fill (for instant examiner demos) ───────────
+  $('#fillSampleBtn')?.addEventListener('click', () => {
+    $('#fullName').value = 'Ananya Verma';
+    $('#email').value = 'ananya.verma@coer.edu';
+    $('#cgpaSlider').value = '8.6';
+    $('#cgpaNum').value = '8.6';
+    updateGpaConversions(8.6);
+    if ($('#universityName')) $('#universityName').value = 'COER University, Roorkee';
+    if ($('#degree')) {
+      $('#degree').value = 'B.Tech';
+      updateSpecializationDropdown('B.Tech');
+    }
+    if ($('#specialization')) $('#specialization').value = 'AIML';
+    $('#graduationYear').value = '2026';
+
+    const regAll = $('#regionALL');
+    if (regAll) { regAll.checked = true; $('#regionHint').textContent = regionHints.ALL; }
+    forceShowAllStep2 = false;
+    applyRegionDisclosure('ALL');
+
+    $('#greVerbal').value = '158';
+    $('#greQuant').value  = '165';
+    $('#greAW').value     = '4.0';
+    ['greVerbal', 'greQuant', 'greAW'].forEach(id => $(`#${id}`)?.dispatchEvent(new Event('input')));
+
+    $('#toefl').value = '104';
+    $('#ielts').value = '7.5';
+    $('#jlptLevel').value = 'N3';
+    $('#ectsCreditsSlider').value = '180';
+    $('#ectsCredits').value = '180';
+    $('#bachelorThesis').checked = true;
+    $('#thesisLabel').textContent = 'Completed ✓';
+
+    $('#annualBudgetUsd').value = '35000';
+    $('#liquidSavingsUsd').value = '25000';
+    $('#fundingPreference').value = 'PARTIAL_SCHOLARSHIP';
+    $('#postStudyWorkPriority').value = 'HIGH';
+    $('#researchScoreSlider').value = '75';
+    $('#researchScoreNum').value = '75';
+    $('#internshipMonths').value = '6';
+    $('#publications').value = '1';
+
+    updateProgress();
+    showToast('Sample Profile Loaded', 'Demo credentials pre-filled. Review steps or jump to Step 3 to calculate.', 'success');
+    goToStep(3);
+  });
+
   // ── Clear form ────────────────────────────────────────────────────────
 
   $('#clearFormBtn').addEventListener('click', () => {
@@ -1250,6 +1551,9 @@
     $$('.form-control.is-invalid').forEach(el => el.classList.remove('is-invalid'));
     $$('.form-error').forEach(el => el.remove());
     $('#thesisLabel').textContent = 'Not completed';
+    forceShowAllStep2 = false;
+    applyRegionDisclosure('ALL');
+    goToStep(1);
     updateProgress();
     showToast('Form Cleared', 'All fields have been reset.', 'info');
   });
@@ -1308,6 +1612,8 @@
 
   // ── Initialize ────────────────────────────────────────────────────────
   updateSpecializationDropdown($('#degree')?.value || 'B.Tech');
+  applyRegionDisclosure();
+  goToStep(1);
   updateProgress();
 </script>
 

@@ -3,53 +3,272 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🎓 Results Dashboard — MS Admissions Matrix Engine</title>
+  <title>Results Dashboard — MS Admissions Matrix Engine</title>
   <script>const t=localStorage.getItem('ms-admissions-theme')||'dark';document.documentElement.setAttribute('data-theme',t);</script>
   <link rel="stylesheet" href="css/styles.css" />
   <style>
     /* ── Dashboard-specific styles ──────────────────────────────────── */
-    .page-main { padding: 1.75rem 0 4rem; }
+    .page-main { padding: 1.5rem 0 4rem; }
 
-    /* Applicant summary */
+    /* Applicant summary — clean flat minimal card */
     .summary-card {
-      background: linear-gradient(135deg, var(--clr-surface) 0%, var(--clr-surface-2) 100%);
-      border: 1.5px solid var(--clr-gold);
-      box-shadow: var(--shadow-gold), var(--shadow-md);
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      box-shadow: var(--shadow-sm);
     }
 
     .summary-header {
       display: flex;
       align-items: center;
-      gap: 1.25rem;
+      gap: 1rem;
       flex-wrap: wrap;
     }
 
     .applicant-avatar {
-      width: 56px; height: 56px;
+      width: 44px; height: 44px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--clr-gold-dark), var(--clr-gold));
+      background: var(--clr-surface-2);
+      border: 1px solid var(--clr-border);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: var(--clr-bg);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--clr-white);
       flex-shrink: 0;
-      box-shadow: var(--shadow-gold);
     }
 
     .applicant-info { flex: 1; }
     .applicant-name { font-size: 1.2rem; font-weight: 800; color: var(--clr-white); }
     .applicant-sub  { font-size: 0.82rem; color: var(--clr-text-muted); margin-top: 0.15rem; }
 
-    /* Controls bar */
-    .controls-bar {
+    /* Controls bar & unified toolbar */
+    .unified-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 0.5rem;
       flex-wrap: wrap;
-      margin: 1.5rem 0;
+      margin: 0.85rem 0 0.75rem;
+      padding: 0.45rem 0.65rem;
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-md);
+    }
+
+    .unified-toolbar .tab-bar {
+      margin: 0;
+      border-bottom: none;
+      gap: 0.3rem;
+      flex-wrap: nowrap;
+    }
+
+    .unified-toolbar .tab-btn {
+      padding: 0.34rem 0.65rem;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .unified-toolbar .score-mode-btn {
+      padding: 0.3rem 0.65rem;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .unified-toolbar .quick-filter-dropdown-btn,
+    .unified-toolbar .sort-select {
+      padding-top: 0.36rem;
+      padding-bottom: 0.36rem;
+      font-size: 0.8rem;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      flex-wrap: nowrap;
+      margin: 0;
+    }
+
+    .controls-left, .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: nowrap;
+    }
+
+    .programs-grid {
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)) !important;
+      gap: 1rem;
+    }
+
+    .card-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--clr-border);
+    }
+
+    .card-top-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--clr-text-muted);
+      min-width: 0;
+    }
+
+    @media (max-width: 960px) {
+      .controls-bar, .controls-left, .controls-right, .unified-toolbar .tab-bar {
+        flex-wrap: wrap;
+      }
+      .programs-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    /* Top Decision Suites Strip */
+    .suite-nav-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      padding: 0 0 0.75rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--clr-border);
+    }
+
+    .suite-nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.72rem;
+      border-radius: 99px;
+      border: 1px solid var(--clr-border);
+      background: var(--clr-surface);
+      color: var(--clr-text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .suite-nav-pill:hover {
+      border-color: #3f3f46;
+      color: var(--clr-white);
+    }
+
+    .suite-nav-pill.active {
+      background: var(--clr-accent-subtle);
+      border-color: var(--clr-gold);
+      color: var(--clr-gold-light);
+    }
+
+    [data-theme="light"] .suite-nav-pill.active {
+      color: var(--clr-gold);
+    }
+
+    /* Header Export Dropdown */
+    .header-export-wrapper {
+      position: relative;
+    }
+
+    .header-export-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 225px;
+      padding: 0.4rem;
+      background: var(--clr-surface);
+      border: 1.5px solid var(--clr-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      z-index: 250;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .header-export-menu.hidden {
+      display: none;
+    }
+
+    .header-export-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--clr-text);
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .header-export-item span.sub {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--clr-text-muted);
+    }
+
+    .header-export-item:hover {
+      background: var(--clr-surface-2);
+      color: var(--clr-white);
+    }
+
+    /* Compact Summary Card & Simplified Card Strip */
+    .summary-card {
+      padding: 0.9rem 1.15rem !important;
+      margin-bottom: 0.85rem !important;
+    }
+
+    .summary-card .stat-grid {
+      margin-top: 0.75rem;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .summary-card .stat-item {
+      padding: 0.5rem 0.7rem;
+    }
+
+    .card-metrics-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding: 0.55rem 0.7rem;
+      margin: 0.6rem 0;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--clr-border);
+      font-size: 0.79rem;
+      color: var(--clr-text-muted);
+    }
+
+    [data-theme="light"] .card-metrics-strip {
+      background: rgba(0, 0, 0, 0.025);
+    }
+
+    .card-metrics-strip strong {
+      color: var(--clr-text);
+      font-weight: 700;
+    }
+
+    @media (max-width: 768px) {
+      .summary-card .stat-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     .controls-left, .controls-right {
@@ -59,18 +278,18 @@
       flex-wrap: wrap;
     }
 
-    /* ── Sort Select Picker (Polished Custom Chevron & Focus State) ── */
+    /* ── Sort Select Picker ── */
     .sort-select {
       appearance: none;
       -webkit-appearance: none;
       -moz-appearance: none;
       padding: 0.42rem 2.2rem 0.42rem 0.85rem;
       background-color: var(--clr-bg-alt);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%23f59e0b' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%238e8e98' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 0.75rem center;
       background-size: 10px 7px;
-      border: 1.5px solid var(--clr-border);
+      border: 1px solid var(--clr-border);
       border-radius: var(--radius-sm);
       color: var(--clr-text);
       font-size: 0.85rem;
@@ -81,11 +300,11 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
     .sort-select:hover {
-      border-color: rgba(245, 158, 11, 0.45);
+      border-color: #3f3f46;
     }
     .sort-select:focus {
       border-color: var(--clr-gold);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+      box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.22);
     }
     .sort-select option {
       background: var(--clr-surface);
@@ -95,20 +314,20 @@
 
     [data-theme="light"] .sort-select {
       background-color: #ffffff;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%23d97706' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%2371717a' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       border-color: var(--clr-border);
       color: var(--clr-text);
     }
     [data-theme="light"] .sort-select:hover {
-      border-color: rgba(217, 119, 6, 0.45);
+      border-color: #a1a1aa;
     }
     [data-theme="light"] .sort-select:focus {
       border-color: var(--clr-gold);
-      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
     }
     [data-theme="light"] .sort-select option {
       background: #ffffff;
-      color: #1e293b;
+      color: #18181b;
     }
 
     /* ── Quick-Filter Dropdown & Preset Pills ─────────────────── */
@@ -123,7 +342,7 @@
       gap: 0.45rem;
       padding: 0.4rem 0.85rem;
       background: var(--clr-bg-alt);
-      border: 1.5px solid var(--clr-border);
+      border: 1px solid var(--clr-border);
       border-radius: var(--radius-sm);
       color: var(--clr-text);
       font-size: 0.85rem;
@@ -136,27 +355,25 @@
     }
 
     .quick-filter-dropdown-btn:hover {
-      border-color: var(--clr-gold);
-      background: rgba(245, 158, 11, 0.08);
+      border-color: #3f3f46;
+      background: var(--clr-surface-2);
       color: var(--clr-white);
     }
 
     .quick-filter-dropdown-btn:focus-visible {
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+      box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.28);
     }
 
     .quick-filter-dropdown-btn.has-active {
       border-color: var(--clr-gold);
-      background: rgba(245, 158, 11, 0.12);
+      background: var(--clr-accent-subtle);
       color: var(--clr-gold-light);
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
     }
 
     [data-theme="light"] .quick-filter-dropdown-btn.has-active {
-      color: #b45309;
-      background: rgba(217, 119, 6, 0.12);
-      border-color: rgba(217, 119, 6, 0.5);
-      box-shadow: 0 0 12px rgba(217, 119, 6, 0.2);
+      color: var(--clr-gold);
+      background: var(--clr-accent-subtle);
+      border-color: var(--clr-gold);
     }
 
     .quick-filter-badge {
@@ -189,9 +406,11 @@
       position: absolute;
       top: calc(100% + 0.45rem);
       right: 0;
-      min-width: 320px;
-      max-width: min(400px, calc(100vw - 1.5rem));
-      background: var(--clr-surface, #18181b);
+      left: auto;
+      width: 360px;
+      max-width: calc(100vw - 2rem);
+      box-sizing: border-box;
+      background: var(--clr-surface, #141417);
       border: 1.5px solid var(--clr-border);
       border-radius: var(--radius-md, 12px);
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.2);
@@ -287,8 +506,9 @@
     .tier-filter-item {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
-      padding: 0.48rem 0.6rem;
+      gap: 0.4rem;
+      min-width: 0;
+      padding: 0.46rem 0.55rem;
       background: var(--clr-bg-alt);
       border: 1.5px solid var(--clr-border);
       border-radius: var(--radius-sm, 6px);
@@ -312,24 +532,24 @@
       box-shadow: 0 0 0 2px var(--clr-gold);
     }
     .tier-filter-item.pill-safe.active {
-      border-color: rgba(94, 219, 151, 0.6);
-      background: rgba(94, 219, 151, 0.12);
-      color: #5edb97;
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.10);
+      color: var(--tier-safe);
     }
     .tier-filter-item.pill-match.active {
-      border-color: rgba(245, 158, 11, 0.6);
-      background: rgba(245, 158, 11, 0.12);
-      color: var(--clr-gold-light);
+      border-color: rgba(96, 165, 250, 0.45);
+      background: rgba(96, 165, 250, 0.10);
+      color: var(--tier-match);
     }
     .tier-filter-item.pill-reach.active {
-      border-color: rgba(249, 115, 22, 0.6);
-      background: rgba(249, 115, 22, 0.12);
-      color: #fb923c;
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.10);
+      color: var(--tier-reach);
     }
     .tier-filter-item.pill-unlikely.active {
-      border-color: rgba(239, 68, 68, 0.6);
-      background: rgba(239, 68, 68, 0.12);
-      color: #f87171;
+      border-color: rgba(251, 113, 133, 0.45);
+      background: rgba(251, 113, 133, 0.10);
+      color: var(--tier-unlikely);
     }
     .tier-filter-item:not(.active) {
       opacity: 0.45;
@@ -342,10 +562,10 @@
       border-radius: 50%;
       flex-shrink: 0;
     }
-    .dot-safe { background: #5edb97; box-shadow: 0 0 6px rgba(94, 219, 151, 0.5); }
-    .dot-match { background: #f59e0b; box-shadow: 0 0 6px rgba(245, 158, 11, 0.5); }
-    .dot-reach { background: #f97316; box-shadow: 0 0 6px rgba(249, 115, 22, 0.5); }
-    .dot-unlikely { background: #ef4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.5); }
+    .dot-safe { background: var(--tier-safe); }
+    .dot-match { background: var(--tier-match); }
+    .dot-reach { background: var(--tier-reach); }
+    .dot-unlikely { background: var(--tier-unlikely); }
     .tier-filter-label {
       flex: 1;
       white-space: nowrap;
@@ -549,19 +769,19 @@
     }
 
     .quick-filter-item.active {
-      background: rgba(245, 158, 11, 0.12);
-      border-color: rgba(245, 158, 11, 0.35);
+      background: var(--clr-accent-subtle);
+      border-color: var(--clr-gold);
     }
 
     [data-theme="light"] .quick-filter-item:hover,
     [data-theme="light"] .quick-filter-item:focus-visible {
-      background: #f1f5f9;
-      border-color: #cbd5e1;
+      background: #f4f4f5;
+      border-color: #d4d4d8;
     }
 
     [data-theme="light"] .quick-filter-item.active {
-      background: rgba(217, 119, 6, 0.1);
-      border-color: rgba(217, 119, 6, 0.35);
+      background: var(--clr-accent-subtle);
+      border-color: var(--clr-gold);
     }
 
     .qf-item-icon {
@@ -587,7 +807,7 @@
     }
 
     [data-theme="light"] .quick-filter-item.active .qf-item-title {
-      color: #b45309;
+      color: var(--clr-gold);
     }
 
     .qf-item-subtitle {
@@ -607,8 +827,8 @@
       font-size: 0.75rem;
       font-weight: 800;
       color: var(--clr-gold);
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: var(--clr-accent-subtle);
+      border: 1px solid rgba(129, 140, 248, 0.35);
       margin-left: 0.35rem;
       flex-shrink: 0;
       opacity: 0;
@@ -622,9 +842,9 @@
     }
 
     [data-theme="light"] .quick-filter-item.active .qf-item-check {
-      color: #b45309;
-      background: rgba(217, 119, 6, 0.15);
-      border-color: rgba(217, 119, 6, 0.4);
+      color: var(--clr-gold);
+      background: var(--clr-accent-subtle);
+      border-color: var(--clr-gold);
     }
 
     /* ── Quick Filter Pills Bar ── */
@@ -811,12 +1031,12 @@
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      padding: 0.75rem 1.25rem;
-      background: rgba(244, 197, 66, 0.1);
-      border: 1px solid rgba(244, 197, 66, 0.35);
+      padding: 0.65rem 1rem;
+      background: var(--clr-accent-subtle);
+      border: 1px solid rgba(129, 140, 248, 0.28);
       border-radius: var(--radius-md);
-      margin-bottom: 1.25rem;
-      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      font-size: 0.84rem;
       color: var(--clr-text-muted);
     }
     .demo-banner strong { color: var(--clr-gold); }
@@ -877,7 +1097,7 @@
 
     .sync-scope-pill.active {
       border-color: var(--clr-gold);
-      background: rgba(245, 158, 11, 0.12);
+      background: var(--clr-accent-subtle);
       color: var(--clr-gold-light);
     }
 
@@ -890,7 +1110,7 @@
 
     .sync-channel-card {
       background: var(--clr-bg-alt);
-      border: 1.5px solid var(--clr-border);
+      border: 1px solid var(--clr-border);
       border-radius: var(--radius-md);
       padding: 1.25rem;
       display: flex;
@@ -900,7 +1120,7 @@
     }
 
     .sync-channel-card:hover {
-      border-color: rgba(245, 158, 11, 0.4);
+      border-color: var(--clr-gold);
     }
 
     .sync-channel-header {
@@ -1024,7 +1244,7 @@
       background: rgba(255, 255, 255, 0.03);
     }
 
-    /* ── Sync to Notion & Sheets Buttons (Theme Reactive) ──────── */
+    /* ── Minimal Sync & Export Action Buttons ──────── */
     .btn-outline-gold,
     .btn-sync-action,
     #btnHeaderSync,
@@ -1035,81 +1255,58 @@
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
-      font-weight: 700;
+      font-weight: 600;
       border-radius: var(--radius-sm);
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
       cursor: pointer;
     }
 
-    /* Dark Mode (Matte black / charcoal with soft gold text) */
     [data-theme="dark"] .btn-outline-gold,
     [data-theme="dark"] .btn-sync-action,
-    [data-theme="dark"] #btnHeaderSync,
-    [data-theme="dark"] #btnTraySync,
-    [data-theme="dark"] #btnResultsSync,
     [data-theme="dark"] #btnCompareModalSync,
     :root:not([data-theme="light"]) .btn-outline-gold,
     :root:not([data-theme="light"]) .btn-sync-action,
-    :root:not([data-theme="light"]) #btnHeaderSync,
-    :root:not([data-theme="light"]) #btnTraySync,
-    :root:not([data-theme="light"]) #btnResultsSync,
     :root:not([data-theme="light"]) #btnCompareModalSync {
-      background: #18181b !important;
-      color: #fde68a !important;
-      border: 1.5px solid rgba(245, 158, 11, 0.45) !important;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5), 0 0 12px rgba(245, 158, 11, 0.1) !important;
+      background: var(--clr-surface) !important;
+      color: var(--clr-text) !important;
+      border: 1px solid var(--clr-border) !important;
+      box-shadow: var(--shadow-sm) !important;
     }
 
     [data-theme="dark"] .btn-outline-gold:hover,
     [data-theme="dark"] .btn-sync-action:hover,
-    [data-theme="dark"] #btnHeaderSync:hover,
-    [data-theme="dark"] #btnTraySync:hover,
-    [data-theme="dark"] #btnResultsSync:hover,
     [data-theme="dark"] #btnCompareModalSync:hover,
     :root:not([data-theme="light"]) .btn-outline-gold:hover,
     :root:not([data-theme="light"]) .btn-sync-action:hover,
-    :root:not([data-theme="light"]) #btnHeaderSync:hover,
-    :root:not([data-theme="light"]) #btnTraySync:hover,
-    :root:not([data-theme="light"]) #btnResultsSync:hover,
     :root:not([data-theme="light"]) #btnCompareModalSync:hover {
-      background: #f59e0b !important;
-      color: #09090b !important;
-      border-color: #f59e0b !important;
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.45) !important;
+      background: var(--clr-surface-2) !important;
+      color: var(--clr-white) !important;
+      border-color: var(--clr-gold) !important;
       transform: translateY(-1px);
     }
 
-    /* Light Mode (Clean white background with rich amber border & text) */
     [data-theme="light"] .btn-outline-gold,
     [data-theme="light"] .btn-sync-action,
-    [data-theme="light"] #btnHeaderSync,
-    [data-theme="light"] #btnTraySync,
-    [data-theme="light"] #btnResultsSync,
     [data-theme="light"] #btnCompareModalSync {
       background: #ffffff !important;
-      color: #b45309 !important;
-      border: 1.5px solid rgba(217, 119, 6, 0.45) !important;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+      color: #18181b !important;
+      border: 1px solid var(--clr-border) !important;
+      box-shadow: var(--shadow-sm) !important;
     }
 
     [data-theme="light"] .btn-outline-gold:hover,
     [data-theme="light"] .btn-sync-action:hover,
-    [data-theme="light"] #btnHeaderSync:hover,
-    [data-theme="light"] #btnTraySync:hover,
-    [data-theme="light"] #btnResultsSync:hover,
     [data-theme="light"] #btnCompareModalSync:hover {
-      background: #d97706 !important;
-      color: #ffffff !important;
-      border-color: #d97706 !important;
-      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.28) !important;
+      background: #f4f4f5 !important;
+      color: #09090b !important;
+      border-color: var(--clr-gold) !important;
       transform: translateY(-1px);
     }
 
-    /* Light Theme Adjustments for Sync Modal Elements */
     [data-theme="light"] .sync-scope-pill.active {
-      background: rgba(217, 119, 6, 0.12);
-      color: #b45309;
-      border-color: #d97706;
+      background: var(--clr-accent-subtle);
+      color: var(--clr-gold);
+      border-color: var(--clr-gold);
     }
     [data-theme="light"] .sync-hint {
       background: rgba(0, 0, 0, 0.03);
@@ -1146,28 +1343,37 @@
       </button>
       <div class="brand">
         <a href="index.html" style="text-decoration:none;color:inherit">
-          <div class="brand-title">🎓 MS Admissions Matrix Engine</div>
+          <div class="brand-title">MS Admissions Matrix Engine</div>
         </a>
         <div class="brand-subtitle">Compatibility Results Dashboard</div>
       </div>
     </div>
     <div class="header-actions">
       <button type="button" class="spotlight-header-btn" id="spotlightTriggerBtn" aria-label="Open Global Search" title="Quick Search (⌘K / Ctrl+K)">
-        <span class="spotlight-btn-icon">🔍</span>
-        <span class="spotlight-btn-label">Quick Search...</span>
+        <span class="spotlight-btn-icon">⌘</span>
+        <span class="spotlight-btn-label">Search...</span>
         <kbd class="spotlight-btn-kbd">⌘K</kbd>
       </button>
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle Black and White Theme" title="Toggle Theme (Dark / Light)">
         <span class="theme-toggle-icon">☀️</span>
         <span class="theme-toggle-label">Light</span>
       </button>
-      <button class="btn btn-ghost btn-sm" id="printBtn" title="Export to PDF">
-        🖨 PDF
-      </button>
-      <button type="button" class="btn btn-outline-gold btn-sync-action btn-sm" id="btnHeaderSync" title="Sync Shortlist to Notion or Google Sheets">
-        📊 Sync to Sheets/Notion
-      </button>
-      <a href="index.html" class="btn btn-secondary btn-sm">✏️ Edit Profile</a>
+      <div class="header-export-wrapper" id="headerExportWrapper">
+        <button type="button" class="btn btn-outline-gold btn-sm" id="exportMenuBtn" aria-expanded="false" aria-haspopup="true">
+          Export ▾
+        </button>
+        <div class="header-export-menu hidden" id="exportMenu" role="menu">
+          <button type="button" class="header-export-item" id="printBtn" role="menuitem">
+            <span>Save / Print as PDF</span>
+            <span class="sub">Formatted two-column report</span>
+          </button>
+          <button type="button" class="header-export-item" id="btnHeaderSync" role="menuitem">
+            <span>Sync to Notion / Sheets / CSV</span>
+            <span class="sub">Copy Markdown table or export CSV</span>
+          </button>
+        </div>
+      </div>
+      <a href="index.html" class="btn btn-secondary btn-sm">Edit Profile</a>
     </div>
   </div>
 </header>
@@ -1206,13 +1412,10 @@
     <!-- Actions -->
     <div class="compare-tray-actions">
       <button type="button" class="btn btn-ghost btn-sm" id="clearCompareBtn" title="Unpin all programs">
-        Clear All
-      </button>
-      <button type="button" class="btn btn-outline-gold btn-sync-action btn-sm" id="btnTraySync" title="Sync pinned programs to Google Sheets or Notion">
-        📊 Sync / Export
+        Clear
       </button>
       <button type="button" class="btn btn-primary btn-sm btn-compare-now" id="openCompareModalBtn" disabled>
-        <span>⚖️ Compare Now</span>
+        <span>Compare Now</span>
         <span class="compare-action-badge" id="compareActionBadge">0</span>
       </button>
     </div>
@@ -1375,9 +1578,18 @@
 <main class="page-main">
   <div class="container">
 
+    <!-- Quick Decision Suites Nav Strip -->
+    <nav class="suite-nav-strip" aria-label="Specialized Admissions Suites">
+      <a href="dashboard.html" class="suite-nav-pill active">Matrix Results</a>
+      <a href="scholarships.html" class="suite-nav-pill">Scholarship Radar</a>
+      <a href="faculty-critic.html" class="suite-nav-pill">Faculty &amp; Lab Critic</a>
+      <a href="ects-screener.html" class="suite-nav-pill">German ECTS Screener</a>
+      <a href="timeline.html" class="suite-nav-pill">Visa Timeline Planner</a>
+    </nav>
+
     <!-- Demo banner (shown when no real backend data) -->
     <div class="demo-banner hidden" id="demoBanner">
-      🎭 <span><strong>Demo Mode</strong> — Showing sample results. Submit your profile on the home page for live personalized scoring.</span>
+      <span><strong>Demo Mode</strong> — Showing sample results. Submit your profile on the home page for live personalized scoring.</span>
     </div>
 
     <!-- Applicant Summary Card -->
@@ -1395,123 +1607,116 @@
       <div class="stat-grid" id="statGrid"></div>
     </div>
 
-    <!-- Region Tabs -->
-    <div id="regionTabsWrap" class="mb-md hidden">
-      <div class="tab-bar" id="regionTabBar" role="tablist"></div>
-    </div>
-
-    <!-- Controls bar (Streamlined & Decluttered) -->
-    <div class="controls-bar">
-      <div class="controls-left">
-        <!-- Dual Score Mode Switcher -->
-        <div class="score-mode-toggle" id="scoreModeToggle" title="Toggle between Holistic Index and Pure Academic Compatibility">
-          <button type="button" class="score-mode-btn active" id="btnModeHolistic" data-mode="holistic">✨ Holistic Index</button>
-          <button type="button" class="score-mode-btn" id="btnModeAcademic" data-mode="academic">🎓 Academic Fit</button>
-        </div>
+    <!-- Unified Region Tabs + Controls Bar -->
+    <div class="unified-toolbar">
+      <div id="regionTabsWrap" class="hidden">
+        <div class="tab-bar" id="regionTabBar" role="tablist"></div>
       </div>
-      <div class="controls-right">
-        <!-- Merged Unified Filter & Preset Dropdown -->
-        <div class="quick-filter-dropdown-wrapper" id="quickFilterWrapper">
-          <button type="button" class="quick-filter-dropdown-btn" id="quickFilterBtn" aria-expanded="false" aria-haspopup="true" title="Filter by compatibility tiers and presets">
-            <span class="qf-btn-icon">⚡</span>
-            <span class="qf-btn-text">Filters</span>
-            <span class="quick-filter-badge hidden" id="quickFilterBadge">0</span>
-            <span class="dropdown-chevron">▾</span>
-          </button>
-          <div class="quick-filter-menu hidden" id="quickFilterMenu" role="menu" aria-label="Filters and presets" aria-hidden="true">
-            <div class="quick-filter-menu-header">
-              <span class="qf-menu-title">⚡ Filters &amp; Presets</span>
-              <button type="button" class="btn-clear-quick-filters hidden" id="btnClearQuickFilters">Reset all</button>
-            </div>
 
-            <!-- Section 1: Compatibility Tiers -->
-            <div class="filter-section">
-              <div class="filter-section-header">
-                <span class="filter-section-title">🎯 Compatibility Tiers</span>
-                <span class="filter-section-hint">Toggle tiers to display</span>
-              </div>
-              <div class="tier-filter-grid">
-                <button type="button" class="tier-filter-item pill-safe active" data-tier="SAFE" role="menuitemcheckbox" aria-checked="true" title="Toggle Safe tier (80%+ score)">
-                  <span class="tier-dot dot-safe"></span>
-                  <span class="tier-filter-label">Safe (80%+)</span>
-                  <span class="tier-filter-check">✓</span>
-                </button>
-                <button type="button" class="tier-filter-item pill-match active" data-tier="MATCH" role="menuitemcheckbox" aria-checked="true" title="Toggle Match tier (65-79% score)">
-                  <span class="tier-dot dot-match"></span>
-                  <span class="tier-filter-label">Match (65-79%)</span>
-                  <span class="tier-filter-check">✓</span>
-                </button>
-                <button type="button" class="tier-filter-item pill-reach active" data-tier="REACH" role="menuitemcheckbox" aria-checked="true" title="Toggle Reach tier (50-64% score)">
-                  <span class="tier-dot dot-reach"></span>
-                  <span class="tier-filter-label">Reach (50-64%)</span>
-                  <span class="tier-filter-check">✓</span>
-                </button>
-                <button type="button" class="tier-filter-item pill-unlikely active" data-tier="UNLIKELY" role="menuitemcheckbox" aria-checked="true" title="Toggle Unlikely tier (<50% score)">
-                  <span class="tier-dot dot-unlikely"></span>
-                  <span class="tier-filter-label">Unlikely (&lt;50%)</span>
-                  <span class="tier-filter-check">✓</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="filter-dropdown-divider"></div>
-
-            <!-- Section 2: Quick Presets -->
-            <div class="filter-section">
-              <div class="filter-section-header">
-                <span class="filter-section-title">⚡ Quick Presets</span>
-                <span class="filter-section-hint">Funding &amp; visa rules</span>
-              </div>
-              <div class="quick-filter-menu-items">
-                <button type="button" class="quick-filter-item" data-filter="tuitionFree" role="menuitemcheckbox" aria-checked="false">
-                  <span class="qf-item-icon">🎓</span>
-                  <div class="qf-item-info">
-                    <div class="qf-item-title">Tuition-Free Only</div>
-                    <div class="qf-item-subtitle">e.g., TUM, RWTH, Aalto waivers (€0 or 100% waiver)</div>
-                  </div>
-                  <span class="qf-item-check">✓</span>
-                </button>
-                <button type="button" class="quick-filter-item" data-filter="noGre" role="menuitemcheckbox" aria-checked="false">
-                  <span class="qf-item-icon">📝</span>
-                  <div class="qf-item-info">
-                    <div class="qf-item-title">No GRE Required</div>
-                    <div class="qf-item-subtitle">European, UK, Canadian &amp; Australian programs</div>
-                  </div>
-                  <span class="qf-item-check">✓</span>
-                </button>
-                <button type="button" class="quick-filter-item" data-filter="extendedVisa" role="menuitemcheckbox" aria-checked="false">
-                  <span class="qf-item-icon">🛂</span>
-                  <div class="qf-item-info">
-                    <div class="qf-item-title">3-Year STEM OPT / 18+ Mo Job Search Visa</div>
-                    <div class="qf-item-subtitle">USA 36-Mo STEM OPT, Germany 18-Mo, Japan 24-Mo</div>
-                  </div>
-                  <span class="qf-item-check">✓</span>
-                </button>
-                <button type="button" class="quick-filter-item" data-filter="taraRemission" role="menuitemcheckbox" aria-checked="false">
-                  <span class="qf-item-icon">💼</span>
-                  <div class="qf-item-info">
-                    <div class="qf-item-title">TA/RA Tuition Remission Available</div>
-                    <div class="qf-item-subtitle">Graduate Teaching / Research Assistantship fee waiver</div>
-                  </div>
-                  <span class="qf-item-check">✓</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Dropdown Footer -->
-            <div class="filter-dropdown-footer">
-              <span class="filter-footer-count" id="filterDropdownCount">Showing all programs</span>
-              <button type="button" class="btn-filter-done" id="btnFilterDone">Done</button>
-            </div>
+      <div class="controls-bar" style="flex:1;justify-content:flex-end">
+        <div class="controls-left">
+          <div class="score-mode-toggle" id="scoreModeToggle" title="Toggle between Holistic Index and Pure Academic Compatibility">
+            <button type="button" class="score-mode-btn active" id="btnModeHolistic" data-mode="holistic">Holistic Index</button>
+            <button type="button" class="score-mode-btn" id="btnModeAcademic" data-mode="academic">Academic Fit</button>
           </div>
         </div>
+        <div class="controls-right">
+          <div class="quick-filter-dropdown-wrapper" id="quickFilterWrapper">
+            <button type="button" class="quick-filter-dropdown-btn" id="quickFilterBtn" aria-expanded="false" aria-haspopup="true" title="Filter by compatibility tiers and presets">
+              <span class="qf-btn-text">Filters</span>
+              <span class="quick-filter-badge hidden" id="quickFilterBadge">0</span>
+              <span class="dropdown-chevron">▾</span>
+            </button>
+            <div class="quick-filter-menu hidden" id="quickFilterMenu" role="menu" aria-label="Filters and presets" aria-hidden="true">
+              <div class="quick-filter-menu-header">
+                <span class="qf-menu-title">Filters &amp; Presets</span>
+                <button type="button" class="btn-clear-quick-filters hidden" id="btnClearQuickFilters">Reset all</button>
+              </div>
 
-        <select class="sort-select" id="sortSelect" aria-label="Sort programs">
-          <option value="score-desc">Score: High → Low</option>
-          <option value="score-asc">Score: Low → High</option>
-          <option value="name-asc">University A → Z</option>
-          <option value="name-desc">University Z → A</option>
-        </select>
+              <!-- Section 1: Compatibility Tiers (aligned with MatrixCalculator: 80/60/40) -->
+              <div class="filter-section">
+                <div class="filter-section-header">
+                  <span class="filter-section-title">Compatibility Tiers</span>
+                  <span class="filter-section-hint">Toggle tiers</span>
+                </div>
+                <div class="tier-filter-grid">
+                  <button type="button" class="tier-filter-item pill-safe active" data-tier="SAFE" role="menuitemcheckbox" aria-checked="true" title="Toggle Safe tier (80%+ score)">
+                    <span class="tier-dot dot-safe"></span>
+                    <span class="tier-filter-label">Safe (80%+)</span>
+                    <span class="tier-filter-check">✓</span>
+                  </button>
+                  <button type="button" class="tier-filter-item pill-match active" data-tier="MATCH" role="menuitemcheckbox" aria-checked="true" title="Toggle Match tier (60-79% score)">
+                    <span class="tier-dot dot-match"></span>
+                    <span class="tier-filter-label">Match (60-79%)</span>
+                    <span class="tier-filter-check">✓</span>
+                  </button>
+                  <button type="button" class="tier-filter-item pill-reach active" data-tier="REACH" role="menuitemcheckbox" aria-checked="true" title="Toggle Reach tier (40-59% score)">
+                    <span class="tier-dot dot-reach"></span>
+                    <span class="tier-filter-label">Reach (40-59%)</span>
+                    <span class="tier-filter-check">✓</span>
+                  </button>
+                  <button type="button" class="tier-filter-item pill-unlikely active" data-tier="UNLIKELY" role="menuitemcheckbox" aria-checked="true" title="Toggle Unlikely tier (<40% score)">
+                    <span class="tier-dot dot-unlikely"></span>
+                    <span class="tier-filter-label">Unlikely (&lt;40%)</span>
+                    <span class="tier-filter-check">✓</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="filter-dropdown-divider"></div>
+
+              <!-- Section 2: Quick Presets -->
+              <div class="filter-section">
+                <div class="filter-section-header">
+                  <span class="filter-section-title">Quick Presets</span>
+                  <span class="filter-section-hint">Funding &amp; visa rules</span>
+                </div>
+                <div class="quick-filter-menu-items">
+                  <button type="button" class="quick-filter-item" data-filter="tuitionFree" role="menuitemcheckbox" aria-checked="false">
+                    <div class="qf-item-info">
+                      <div class="qf-item-title">Tuition-Free Only</div>
+                      <div class="qf-item-subtitle">TUM, RWTH, Aalto waivers (€0 or 100% waiver)</div>
+                    </div>
+                    <span class="qf-item-check">✓</span>
+                  </button>
+                  <button type="button" class="quick-filter-item" data-filter="noGre" role="menuitemcheckbox" aria-checked="false">
+                    <div class="qf-item-info">
+                      <div class="qf-item-title">No GRE Required</div>
+                      <div class="qf-item-subtitle">European, UK, Canadian &amp; Australian programs</div>
+                    </div>
+                    <span class="qf-item-check">✓</span>
+                  </button>
+                  <button type="button" class="quick-filter-item" data-filter="extendedVisa" role="menuitemcheckbox" aria-checked="false">
+                    <div class="qf-item-info">
+                      <div class="qf-item-title">3-Year STEM OPT / 18+ Mo Visa</div>
+                      <div class="qf-item-subtitle">USA 36-Mo STEM OPT, Germany 18-Mo, Japan 24-Mo</div>
+                    </div>
+                    <span class="qf-item-check">✓</span>
+                  </button>
+                  <button type="button" class="quick-filter-item" data-filter="taraRemission" role="menuitemcheckbox" aria-checked="false">
+                    <div class="qf-item-info">
+                      <div class="qf-item-title">TA/RA Tuition Remission</div>
+                      <div class="qf-item-subtitle">Graduate Teaching / Research Assistantship waiver</div>
+                    </div>
+                    <span class="qf-item-check">✓</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="filter-dropdown-footer">
+                <span class="filter-footer-count" id="filterDropdownCount">Showing all programs</span>
+                <button type="button" class="btn-filter-done" id="btnFilterDone">Done</button>
+              </div>
+            </div>
+          </div>
+
+          <select class="sort-select" id="sortSelect" aria-label="Sort programs">
+            <option value="score-desc">Score: High → Low</option>
+            <option value="score-asc">Score: Low → High</option>
+            <option value="name-asc">University A → Z</option>
+            <option value="name-desc">University Z → A</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -1522,127 +1727,14 @@
       <button type="button" class="btn-clear-all-chips" id="btnClearAllChips">✕ Clear all</button>
     </div>
 
-    <!-- Results header -->
-    <div class="results-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:0.75rem;">
-      <div>
-        <h2 id="resultsTitle">Program Compatibility Results</h2>
-        <p class="results-count" id="resultsCount"></p>
-      </div>
-      <div>
-        <button type="button" class="btn btn-outline-gold btn-sync-action btn-sm" id="btnResultsSync" title="Sync visible programs to Google Sheets or Notion">
-          📊 Sync to Notion / Sheets
-        </button>
-      </div>
+    <!-- Results header (clean, no duplicate sync button) -->
+    <div class="results-header" style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+      <h2 id="resultsTitle" style="font-size:1.1rem;margin:0">Program Compatibility Results</h2>
+      <p class="results-count" id="resultsCount" style="margin:0"></p>
     </div>
 
     <!-- Tab panels (populated dynamically) -->
     <div id="tabPanelsContainer"></div>
-
-    <!-- ── Specialized Intelligent Admitting Suites ── -->
-    <section class="feature-launchpad-section" style="margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--clr-border)">
-      <div style="margin-bottom:1.5rem">
-        <h2 style="font-size:1.35rem;font-weight:800;color:var(--clr-white);display:flex;align-items:center;gap:0.5rem">
-          🚀 Specialized Graduate Admissions Decision Suites
-        </h2>
-        <p style="font-size:0.88rem;color:var(--clr-text-muted);line-height:1.6">
-          Deep-dive into dedicated toolsets for
-          <a href="scholarships.html" style="color:var(--clr-gold);font-weight:700;text-decoration:underline">💰 financial grants &amp; scholarships</a>,
-          <a href="faculty-critic.html" style="color:var(--clr-gold);font-weight:700;text-decoration:underline">🔬 professor &amp; laboratory alignment</a>,
-          <a href="timeline.html" style="color:var(--clr-gold);font-weight:700;text-decoration:underline">📅 backwards visa &amp; deadline scheduling</a>, and
-          <a href="ects-screener.html" style="color:var(--clr-gold);font-weight:700;text-decoration:underline">📐 German ECTS credit equivalence</a>.
-        </p>
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:1.25rem">
-        <!-- Suite 1: Scholarship Radar -->
-        <a href="scholarships.html" class="launchpad-suite-card" style="border-top:3px solid var(--clr-success)">
-          <div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem">
-              <span style="font-size:1.85rem">💰</span>
-              <span class="coverage-badge badge-full-ride">Up to $100k+ Awards</span>
-            </div>
-            <h3 class="launchpad-card-title">
-              <span>Global Scholarship Radar</span>
-              <span style="font-size:1rem;color:var(--clr-gold)">↗</span>
-            </h3>
-            <p style="font-size:0.84rem;color:var(--clr-text-muted);line-height:1.55;margin-top:0.4rem">
-              Auto-match your GPA, work experience, and research profile with <strong style="color:var(--clr-gold-light)">DAAD</strong> (EPOS, Helmut-Schmidt), <strong style="color:var(--clr-gold-light)">MEXT</strong>, <strong style="color:var(--clr-gold-light)">Fulbright-Nehru</strong>, <strong style="color:var(--clr-gold-light)">Inlaks</strong>, <strong style="color:var(--clr-gold-light)">Erasmus Mundus</strong>, and US/UK Graduate TA/RA fee remission rules.
-            </p>
-          </div>
-          <div style="margin-top:1.25rem">
-            <span class="btn btn-outline-gold btn-sm w-full" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;pointer-events:none">
-              Explore Scholarships &amp; Assistantships →
-            </span>
-          </div>
-        </a>
-
-        <!-- Suite 2: Faculty Critic -->
-        <a href="faculty-critic.html" class="launchpad-suite-card" style="border-top:3px solid var(--clr-info)">
-          <div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem">
-              <span style="font-size:1.85rem">🔬</span>
-              <span class="coverage-badge badge-assistantship">NLP Semantic Critic</span>
-            </div>
-            <h3 class="launchpad-card-title">
-              <span>Faculty &amp; Lab Alignment Critic</span>
-              <span style="font-size:1rem;color:var(--clr-gold)">↗</span>
-            </h3>
-            <p style="font-size:0.84rem;color:var(--clr-text-muted);line-height:1.55;margin-top:0.4rem">
-              Paste your Statement of Purpose (SOP) or research proposal to evaluate semantic alignment against recent <strong style="color:var(--clr-gold-light)">arXiv / IEEE laboratory publications</strong> and generate personalized cold outreach emails with supervisor alignment scores.
-            </p>
-          </div>
-          <div style="margin-top:1.25rem">
-            <span class="btn btn-outline-gold btn-sm w-full" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;pointer-events:none">
-              Launch Faculty &amp; Lab Critic →
-            </span>
-          </div>
-        </a>
-
-        <!-- Suite 3: Timeline Tracker -->
-        <a href="timeline.html" class="launchpad-suite-card" style="border-top:3px solid var(--clr-warn)">
-          <div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem">
-              <span style="font-size:1.85rem">📅</span>
-              <span class="coverage-badge badge-stipend">Backwards Planner</span>
-            </div>
-            <h3 class="launchpad-card-title">
-              <span>Visa &amp; Deadline Timeline Tracker</span>
-              <span style="font-size:1rem;color:var(--clr-gold)">↗</span>
-            </h3>
-            <p style="font-size:0.84rem;color:var(--clr-text-muted);line-height:1.55;margin-top:0.4rem">
-              Calculate strict countdowns to target start dates: <strong style="color:var(--clr-gold-light)">German APS certificate backlogs</strong>, <strong style="color:var(--clr-gold-light)">WES evaluations</strong>, <strong style="color:var(--clr-gold-light)">Sperrkonto funding</strong>, <strong style="color:var(--clr-gold-light)">VFS waitlists</strong>, and 1-click Google Calendar / .ics export.
-            </p>
-          </div>
-          <div style="margin-top:1.25rem">
-            <span class="btn btn-outline-gold btn-sm w-full" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;pointer-events:none">
-              Open Visa &amp; Deadline Tracker →
-            </span>
-          </div>
-        </a>
-
-        <!-- Suite 4: German ECTS Pre-Screener -->
-        <a href="ects-screener.html" class="launchpad-suite-card" style="border-top:3px solid var(--clr-danger)">
-          <div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem">
-              <span style="font-size:1.85rem">📐</span>
-              <span class="coverage-badge" style="background:var(--clr-danger-subtle);color:var(--clr-danger);border:1px solid var(--clr-danger)">Curriculum Pre-Screener</span>
-            </div>
-            <h3 class="launchpad-card-title">
-              <span>German ECTS Credit Screener</span>
-              <span style="font-size:1rem;color:var(--clr-gold)">↗</span>
-            </h3>
-            <p style="font-size:0.84rem;color:var(--clr-text-muted);line-height:1.55;margin-top:0.4rem">
-              Prevent the #1 cause of rejection at <strong style="color:var(--clr-gold-light)">TU Munich</strong>, <strong style="color:var(--clr-gold-light)">RWTH Aachen</strong>, and <strong style="color:var(--clr-gold-light)">Stuttgart</strong>. Convert Indian college credits to ECTS, flag Theoretical CS deficits, and get remedial MOOCs.
-            </p>
-          </div>
-          <div style="margin-top:1.25rem">
-            <span class="btn btn-outline-gold btn-sm w-full" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;pointer-events:none">
-              Screen ECTS Equivalence &amp; Deficits →
-            </span>
-          </div>
-        </a>
-      </div>
-    </section>
 
   </div><!-- .container -->
 </main>
@@ -1696,8 +1788,8 @@
 
   function getTier(score) {
     if (score >= 80) return 'SAFE';
-    if (score >= 65) return 'MATCH';
-    if (score >= 50) return 'REACH';
+    if (score >= 60) return 'MATCH';
+    if (score >= 40) return 'REACH';
     return 'UNLIKELY';
   }
 
@@ -2419,15 +2511,13 @@
     const budget = Number(profile.annualBudgetUsd ?? profile.annualBudget ?? 35000);
     const savings = Number(profile.liquidSavingsUsd ?? profile.liquidSavings ?? 25000);
 
+    const safeCount = results.filter(r => getTier(scoreMode === 'holistic' ? r.holisticScore : r.academicScore) === 'SAFE').length;
+
     const stats = [
       { label: 'CGPA / 10', val: cgpaVal.toFixed(1) },
-      { label: 'US 4.0 GPA', val: us4.toFixed(2) },
-      { label: 'JP 4.0 GPA', val: jp4.toFixed(2) },
-      { label: 'EU Grade', val: eu?.letter || 'B' },
-      { label: 'Annual Budget', val: `$${Math.round(budget/1000)}k` },
-      { label: 'Liquid Escrow', val: `$${Math.round(savings/1000)}k` },
-      { label: 'Visa Priority', val: profile.postStudyWorkPriority || 'HIGH' },
-      { label: 'Programs', val: results.length },
+      { label: 'US / JP / EU', val: `${us4.toFixed(2)} · ${jp4.toFixed(2)} · ${eu?.letter || 'B'}` },
+      { label: 'Budget / Escrow', val: `$${Math.round(budget/1000)}k / $${Math.round(savings/1000)}k` },
+      { label: 'Safe Matches', val: `${safeCount} of ${results.length}` },
     ];
 
     $('#statGrid').innerHTML = stats.map(s => `
@@ -2582,31 +2672,19 @@
     const deficitHtml = prog.deficits && prog.deficits.length > 0
       ? `<div>
           <button class="collapsible-toggle" aria-expanded="false">
-            ⚠️ ${prog.deficits.length} gap${prog.deficits.length > 1 ? 's' : ''} found
+            ${prog.deficits.length} requirement gap${prog.deficits.length > 1 ? 's' : ''}
             <i class="chevron">▾</i>
           </button>
           <div class="collapsible-content" style="max-height:0;transition:max-height 0.3s ease">
             <ul class="deficit-list">
               ${prog.deficits.map(d => `
                 <li class="deficit-item">
-                  <span class="icon">⚠️</span>
                   <span><strong>${d.field}:</strong> ${d.gap}</span>
                 </li>`).join('')}
             </ul>
           </div>
         </div>`
-      : '<p class="text-sm text-success">✅ No significant gaps identified</p>';
-
-    const recHtml = prog.recommendations && prog.recommendations.length > 0
-      ? `<ul class="rec-list">
-          ${prog.recommendations.map(r => `
-            <li class="rec-item"><span>💡</span><span>${r}</span></li>`).join('')}
-        </ul>`
-      : '';
-
-    const targetCountryParam = encodeURIComponent(prog.country || (prog.region === 'US' ? 'USA' : prog.region === 'JP' ? 'Japan' : 'Germany'));
-    const targetUniParam = encodeURIComponent(prog.universityName || '');
-    const targetRegionParam = encodeURIComponent(prog.region || 'EU');
+      : '<p class="text-sm text-success" style="margin:0.25rem 0">No major gaps identified</p>';
 
     const netCost = (prog.netAnnualCost !== undefined && !isNaN(prog.netAnnualCost))
       ? prog.netAnnualCost
@@ -2616,27 +2694,39 @@
       ? prog.budgetGap
       : Math.max(0, netCost - userBudget);
 
-    const budgetBadge = computedGap <= 0
-      ? '<span class="feasibility-badge badge-within-budget">🟢 Within Budget</span>'
-      : `<span class="feasibility-badge badge-budget-gap">🟡 $${Math.round(computedGap / 1000)}k Gap</span>`;
+    const budgetText = computedGap <= 0
+      ? '<span style="color:var(--clr-success);font-weight:700">Within Budget</span>'
+      : `<span style="color:var(--clr-warn);font-weight:700">$${Math.round(computedGap / 1000)}k Gap</span>`;
 
-    const schBadge = prog.scholarshipEligible
-      ? `<a href="scholarships.html?country=${targetCountryParam}&region=${targetRegionParam}&uni=${targetUniParam}" class="feasibility-badge badge-scholarship" style="text-decoration:none" title="Explore matching scholarships for ${prog.universityName}">✨ ${prog.matchedScholarships?.[0]?.split('—')?.[0]?.trim() || 'Scholarship Match'} ↗</a>`
-      : `<a href="scholarships.html?country=${targetCountryParam}&region=${targetRegionParam}&uni=${targetUniParam}" class="feasibility-badge" style="text-decoration:none;background:rgba(255,255,255,0.06);color:var(--clr-text-muted)" title="Explore scholarships for ${prog.universityName}">💰 Scholarships ↗</a>`;
+    const schShort = prog.scholarshipEligible
+      ? ` · ${prog.matchedScholarships?.[0]?.split('—')?.[0]?.trim() || 'Scholarship'}`
+      : '';
 
     const visaShort = prog.visaProgramName
       ? prog.visaProgramName.replace(/\(.*?\)/g, '').trim()
       : `${prog.postStudyVisaMonths || 24}m Visa`;
-
-    const visaBadge = `<a href="timeline.html?country=${targetCountryParam}&uni=${targetUniParam}" class="feasibility-badge badge-visa" style="text-decoration:none" title="Plan backwards visa timeline for ${prog.universityName}">🛂 ${visaShort} ↗</a>`;
 
     const isPinned = pinnedProgramIds.includes(String(prog.programId));
 
     return `
       <div class="program-card" data-id="${prog.programId}" data-score="${displayScore}" tabindex="0" role="button"
            aria-label="${prog.programName} at ${prog.universityName} — ${displayScore}%">
+        <!-- Top Meta + Tier + Pin Row (leaves full width for titles below) -->
+        <div class="card-top-bar">
+          <div class="card-top-meta">
+            <span>${countryFlag(prog.country, prog.region)} ${prog.country || regionName(prog.region)}</span>
+            <span>·</span>
+            <span>${visaShort}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.4rem;flex-shrink:0">
+            <span class="tier-badge tier-${tierClass}">${tier}</span>
+            <button type="button" class="btn-pin-icon ${isPinned ? 'pinned' : ''}" data-action="pin" data-id="${prog.programId}" title="${isPinned ? 'Remove from compare tray' : 'Pin to compare tray (max 3)'}">
+              <span aria-hidden="true">${isPinned ? '★' : '☆'}</span>
+            </button>
+          </div>
+        </div>
+
         <div class="program-card-header">
-          <!-- Score circle -->
           <div class="score-circle score-${tierClass}" style="--score-pct:${displayScore};--score-color:${color}">
             <div class="score-value">
               ${displayScore}<span>/ 100</span>
@@ -2645,68 +2735,23 @@
           <div class="program-meta">
             <div class="program-name" title="${escapeHtml(prog.programName)}">${escapeHtml(prog.programName)}</div>
             <div class="program-uni" title="${escapeHtml(prog.universityName)}">${escapeHtml(prog.universityName)}</div>
-            <div class="program-country">
-              <span class="program-region-tag">${countryFlag(prog.country, prog.region)} ${prog.country || regionName(prog.region)}</span>
-              <span class="program-region-tag">🛂 ${prog.postStudyVisaMonths || 24}m Visa</span>
-            </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0">
-            <span class="tier-badge tier-${tierClass}">${emoji} ${tier}</span>
-            <button type="button" class="btn-pin-icon ${isPinned ? 'pinned' : ''}" data-action="pin" data-id="${prog.programId}" title="${isPinned ? 'Remove from compare tray' : 'Pin to compare tray (max 3)'}">
-              <span aria-hidden="true">${isPinned ? '📌' : '📍'}</span>
-            </button>
           </div>
         </div>
 
-        <!-- Sub-score Tri-Metric Pill Row -->
-        <div class="subscores-row">
-          <span class="subscore-pill pill-academic" title="Academic Compatibility">🎓 Acad: ${prog.academicScore}%</span>
-          <span class="subscore-pill pill-financial" title="Financial Feasibility">💰 Fin: ${prog.financialScore}%</span>
-          <span class="subscore-pill pill-visa" title="Post-Study Visa Outlook">🛂 Visa: ${prog.visaScore}%</span>
+        <!-- Compact Tri-Metric & Budget Summary Strip -->
+        <div class="card-metrics-strip">
+          <span>Acad <strong>${prog.academicScore}%</strong> · Fin <strong>${prog.financialScore}%</strong> · Visa <strong>${prog.visaScore}%</strong></span>
+          <span>${budgetText}${schShort}</span>
         </div>
 
-        <!-- Financial & Visa Badges (Clickable Links) -->
-        <div class="badge-row">
-          ${budgetBadge}
-          ${schBadge}
-          ${visaBadge}
-        </div>
-
-        <div class="program-card-divider"></div>
-
-        <!-- Mini bar chart -->
-        ${renderBarChart(prog.components || {}, prog.region)}
-
-        <div class="program-card-divider"></div>
-
-        <!-- Deficit & Recs -->
+        <!-- Concise Gap Summary -->
         ${deficitHtml}
-        ${recHtml}
 
-        <div class="program-actions">
-          <span class="text-xs text-muted">#${prog.programId}</span>
-          <div style="display:flex;align-items:center;gap:0.45rem">
-            <button type="button" class="btn btn-ghost btn-sm btn-pin-compare ${isPinned ? 'pinned' : ''}" data-action="pin" data-id="${prog.programId}" title="${isPinned ? 'Remove from compare tray' : 'Pin to compare tray'}">
-              <span class="pin-btn-text">${isPinned ? '📌 Pinned ✓' : '📌 Pin to Compare'}</span>
-            </button>
-            <button type="button" class="btn btn-ghost btn-sm btn-breakdown" data-action="detail" data-id="${prog.programId}">Full Breakdown →</button>
-          </div>
-        </div>
-
-        <!-- Direct deep-links to specialized feature pages for this program -->
-        <div class="program-quick-links">
-          <a href="scholarships.html?country=${targetCountryParam}&region=${targetRegionParam}&uni=${targetUniParam}" class="quick-link-chip" title="View scholarship opportunities for ${prog.universityName}">
-            💰 Scholarships ↗
-          </a>
-          <a href="faculty-critic.html?country=${targetCountryParam}&uni=${targetUniParam}" class="quick-link-chip" title="Check lab and professor alignment for ${prog.universityName}">
-            🔬 Faculty Critic ↗
-          </a>
-          <a href="timeline.html?country=${targetCountryParam}&uni=${targetUniParam}" class="quick-link-chip" title="Plan backwards visa timeline for ${prog.universityName}">
-            📅 Visa Timeline ↗
-          </a>
-          ${((prog.country && (prog.country.toLowerCase().includes('germany') || prog.country.toLowerCase().includes('deutschland'))) || prog.region === 'EU')
-            ? `<a href="ects-screener.html?uni=${targetUniParam}" class="quick-link-chip" style="border-color:rgba(239,68,68,0.4);color:#fca5a5" title="Pre-screen German ECTS credit equivalence for ${prog.universityName}">📐 ECTS Check ↗</a>`
-            : ''}
+        <div class="program-actions" style="margin-top:0.65rem">
+          <button type="button" class="btn btn-ghost btn-sm btn-pin-compare ${isPinned ? 'pinned' : ''}" data-action="pin" data-id="${prog.programId}" title="${isPinned ? 'Remove from compare tray' : 'Pin to compare tray'}">
+            <span class="pin-btn-text">${isPinned ? 'Pinned ✓' : 'Pin to Compare'}</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm btn-breakdown" data-action="detail" data-id="${prog.programId}">Full Breakdown →</button>
         </div>
       </div>`;
   }
@@ -3112,8 +3157,18 @@
     const menu = $('#quickFilterMenu');
     const btn = $('#quickFilterBtn');
     if (!menu || !btn) return;
+    $('#exportMenu')?.classList.add('hidden');
+    $('#exportMenuBtn')?.setAttribute('aria-expanded', 'false');
+    menu.style.right = '0';
+    menu.style.left = 'auto';
     menu.classList.remove('hidden');
     void menu.offsetWidth; // Force reflow for smooth transition
+    const rect = menu.getBoundingClientRect();
+    if (rect.right > window.innerWidth - 12) {
+      menu.style.right = `${Math.round(rect.right - (window.innerWidth - 12))}px`;
+    } else if (rect.left < 12) {
+      menu.style.right = `${Math.round(rect.left - 12)}px`;
+    }
     menu.classList.add('open');
     menu.setAttribute('aria-hidden', 'false');
     btn.setAttribute('aria-expanded', 'true');
@@ -3450,9 +3505,29 @@
     }
   });
 
-  // ── Print / PDF export ────────────────────────────────────────────────────
+  // ── Header Export Dropdown + Print / PDF export ──────────────────────────
 
-  $('#printBtn').addEventListener('click', () => {
+  const exportMenuBtn = $('#exportMenuBtn');
+  const exportMenu    = $('#exportMenu');
+  if (exportMenuBtn && exportMenu) {
+    exportMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeQuickFilterMenu();
+      const willOpen = exportMenu.classList.contains('hidden');
+      exportMenu.classList.toggle('hidden', !willOpen);
+      exportMenuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#headerExportWrapper')) {
+        exportMenu.classList.add('hidden');
+        exportMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  $('#printBtn')?.addEventListener('click', () => {
+    exportMenu?.classList.add('hidden');
+    exportMenuBtn?.setAttribute('aria-expanded', 'false');
     closeSidebar();
     closeCompareModal();
     closeSyncExportModal();
@@ -3665,15 +3740,15 @@
       btn.classList.toggle('pinned', isNowPinned);
       const span = btn.querySelector('.pin-btn-text') || btn.querySelector('span');
       if (span) {
-        span.textContent = isNowPinned ? '📌 Pinned ✓' : '📌 Pin to Compare';
+        span.textContent = isNowPinned ? 'Pinned ✓' : 'Pin to Compare';
       } else {
-        btn.textContent = isNowPinned ? '📌 Pinned ✓' : '📌 Pin to Compare';
+        btn.textContent = isNowPinned ? 'Pinned ✓' : 'Pin to Compare';
       }
     });
     $$(`.btn-pin-icon[data-id="${strId}"]`).forEach(btn => {
       btn.classList.toggle('pinned', isNowPinned);
       btn.setAttribute('title', isNowPinned ? 'Remove from compare tray' : 'Pin to compare tray');
-      btn.innerHTML = `<span aria-hidden="true">${isNowPinned ? '📌' : '📍'}</span>`;
+      btn.innerHTML = `<span aria-hidden="true">${isNowPinned ? '★' : '☆'}</span>`;
     });
 
     renderCompareTray();
@@ -3989,13 +4064,13 @@
       $$('.btn-pin-compare').forEach(btn => {
         btn.classList.remove('pinned');
         const span = btn.querySelector('.pin-btn-text') || btn.querySelector('span');
-        if (span) span.textContent = '📌 Pin to Compare';
-        else btn.textContent = '📌 Pin to Compare';
+        if (span) span.textContent = 'Pin to Compare';
+        else btn.textContent = 'Pin to Compare';
       });
       $$('.btn-pin-icon').forEach(btn => {
         btn.classList.remove('pinned');
         btn.setAttribute('title', 'Pin to compare tray (max 3)');
-        btn.innerHTML = '<span aria-hidden="true">📍</span>';
+        btn.innerHTML = '<span aria-hidden="true">☆</span>';
       });
       renderCompareTray();
       closeCompareModal();
@@ -4401,7 +4476,11 @@
   // Export action button listeners
   const btnHeaderSync = $('#btnHeaderSync');
   if (btnHeaderSync) {
-    btnHeaderSync.addEventListener('click', () => openSyncExportModal());
+    btnHeaderSync.addEventListener('click', () => {
+      $('#exportMenu')?.classList.add('hidden');
+      $('#exportMenuBtn')?.setAttribute('aria-expanded', 'false');
+      openSyncExportModal();
+    });
   }
 
   const btnTraySync = $('#btnTraySync');
